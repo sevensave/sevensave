@@ -185,6 +185,26 @@
           "archive-0.7.1.png"
         ]
       }
+    },
+    {
+      "id": "otkat",
+      "title": "Otkat",
+      "tagline": "Сохраняйте последние минуты игры по горячей клавише",
+      "description": "Сохраняйте последние минуты игры в MP4 со звуком Windows и микрофона. Настройте длительность буфера, горячую клавишу, FPS и битрейт. Клипы получают имя активного приложения. Для записи нужны видеокарта NVIDIA с NVENC и отдельно установленный FFmpeg 9.1 Essentials.",
+      "genre": "Утилита",
+      "players": "Windows x64",
+      "repo": "sevensave/otkat-releases",
+      "accent": "#aa8bf8",
+      "assets": {
+        "win": "Otkat-{version}-win-x64.zip"
+      },
+      "executable": { "mac": "Otkat.app", "win": "Otkat.exe" },
+      "art": {
+        "icon": "icon.png",
+        "cover": "cover.jpg",
+        "hero": "hero.jpg",
+        "screenshots": []
+      }
     }
   ]
 }
