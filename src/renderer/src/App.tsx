@@ -1,6 +1,7 @@
 import { DownloadSimple, X } from '@phosphor-icons/react'
 import type { LauncherState } from '../../preload/api'
 import { GamePage } from './components/GamePage'
+import { AccountPage } from './components/AccountPage'
 import { Settings } from './components/Settings'
 import { Sidebar } from './components/Sidebar'
 import { bytes } from './lib/format'
@@ -50,7 +51,8 @@ export function App() {
       <div className="drag" />
       <Sidebar s={s} />
       <main className="main">
-        {game ? <GamePage game={game} s={s} key={game.id} /> : <Settings s={s} />}
+        {game ? <GamePage game={game} s={s} key={game.id} /> : view === 'account' ? null : <Settings s={s} />}
+        <AccountPage restoring={s.restoring} restoreFailed={s.restoreFailed} visible={view === 'account'} profile={s.profile ?? null} />
         {!s.online && <p className="offline">Нет связи. Установленные игры запускаются, обновления проверим позже.</p>}
       </main>
       <Downloads s={s} />

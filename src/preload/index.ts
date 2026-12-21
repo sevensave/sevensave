@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { LauncherState, SevensaveApi } from './api'
 
 const api: SevensaveApi = {
+  account: (action, body) => ipcRenderer.invoke('account', action, body),
   state: () => ipcRenderer.invoke('state'),
   onState: (cb) => {
     const listener = (_e: IpcRendererEvent, s: LauncherState) => cb(s)

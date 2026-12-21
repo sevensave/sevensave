@@ -44,7 +44,13 @@ export type UpdateState =
   | { state: 'available'; version: string; url: string }
   | { state: 'error'; message: string }
 
+export type AccountAction = 'register' | 'login' | 'recover' | 'logout' | 'profile' | 'river' | 'me'
+export interface AccountProfile { id: string; login: string; name: string; avatar: string | null; linkedRiver: boolean; temporary?: boolean }
+
 export interface LauncherState {
+  restoring?: boolean
+  restoreFailed?: boolean
+  profile?: AccountProfile | null
   version: string
   platform: 'mac' | 'win' | 'other'
   games: GameView[]
@@ -65,6 +71,7 @@ export interface LauncherState {
 
 /** То, что preload отдаёт окну как window.sevensave. */
 export interface SevensaveApi {
+  account(action: AccountAction, body: Record<string, unknown>): Promise<string | null>
   state(): Promise<LauncherState>
   onState(cb: (s: LauncherState) => void): () => void
   /** Установить или обновить до последней версии. */

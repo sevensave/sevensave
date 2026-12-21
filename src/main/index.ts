@@ -52,6 +52,11 @@ function createWindow() {
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
 function setupIpc() {
+  ipcMain.handle('account', async (e, action, body) => {
+    if (!win || e.senderFrame !== win.webContents.mainFrame) throw new Error('Недоступно')
+    try { return await launcher.account.run(action, body) }
+    finally { win.webContents.send('state', launcher.state()) }
+  })
   ipcMain.handle('state', () => launcher.state())
   ipcMain.handle('install', (_e, id: unknown) => launcher.install(str(id)))
   ipcMain.on('cancel', (_e, id: unknown) => launcher.cancel(str(id)))

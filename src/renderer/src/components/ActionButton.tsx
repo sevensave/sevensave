@@ -34,6 +34,7 @@ export function ActionButton({ id, status }: { id: string; status: Status }) {
           <button className="slab" onClick={() => void api.install(id)}>
             <ArrowClockwise size={22} weight="bold" /> Обновить
           </button>
+          <button className="ghost" onClick={() => void api.play(id)}>Играть без обновления</button>
           <span className="action__hint">
             {status.from} → {status.version}
             {status.size ? `, ${bytes(status.size)}` : ''}

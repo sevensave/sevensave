@@ -31,25 +31,31 @@ async function readCatalog(path: string): Promise<Catalog | null> {
 }
 
 /** Сначала то, что скачали в прошлый раз, иначе встроенный. */
-export async function loadCatalog(): Promise<Catalog> {
+export function retainInstalled(current: Catalog, previous: Catalog, installed: string[]): Catalog {
+  const ids = new Set(current.games.map(g => g.id))
+  return { ...current, games: [...current.games, ...previous.games.filter(g => !ids.has(g.id) && installed.includes(g.id))] }
+}
+
+export async function loadCatalog(installed: string[] = []): Promise<Catalog> {
   const cached = await readCatalog(join(cacheDir(), 'catalog.json'))
-  if (cached) return cached
   const bundled = await readCatalog(join(bundledDir(), 'catalog.json'))
+  if (cached) return bundled ? retainInstalled(cached, bundled, installed) : cached
   if (!bundled) throw new Error('Встроенный каталог повреждён')
   return bundled
 }
 
 /** Тянет каталог из сети. Невалидный или недоступный — молча оставляем прежний. */
-export async function refreshCatalog(): Promise<Catalog | null> {
+export async function refreshCatalog(previous: Catalog, installed: string[]): Promise<Catalog | null> {
   try {
     const res = await net.fetch(`${REMOTE_BASE}/catalog.json`)
     if (!res.ok) return null
     const text = await res.text()
     const cat = parseCatalog(JSON.parse(text))
     if (!cat) return null
+    const available = retainInstalled(cat, previous, installed)
     await mkdir(cacheDir(), { recursive: true })
-    await writeFile(join(cacheDir(), 'catalog.json'), text)
-    return cat
+    await writeFile(join(cacheDir(), 'catalog.json'), JSON.stringify(available))
+    return available
   } catch {
     return null
   }

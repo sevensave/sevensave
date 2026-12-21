@@ -27,6 +27,34 @@
       }
     },
     {
+      "id": "chess",
+      "title": "Шахматы",
+      "tagline": "Классика, команды 2×2 и доска на троих",
+      "description": "Сыграйте за одним компьютером или пригласите друзей по шестизначному коду. В 2×2 напарники ходят за один цвет по очереди. На доске для троих побеждает последняя оставшаяся армия. После игры доступны история, разбор и дебюты для доски 8×8.",
+      "genre": "Настольная",
+      "players": "2–4 игрока",
+      "repo": "sevensave/chess",
+      "accent": "#f0b357",
+      "assets": {
+        "mac": "Chess-{version}-mac-{arch}.zip",
+        "win": "Chess-{version}-win-x64.zip"
+      },
+      "executable": {
+        "mac": "Chess.app",
+        "win": "Chess.exe"
+      },
+      "art": {
+        "icon": "icon.png",
+        "cover": "cover.jpg",
+        "hero": "hero.jpg",
+        "screenshots": [
+          "home.jpg",
+          "tri.jpg",
+          "review.jpg"
+        ]
+      }
+    },
+    {
       "id": "namek",
       "title": "Намёк",
       "tagline": "Ассоциации командами на поле 5 × 5",

@@ -1,4 +1,4 @@
-import { GearSix } from '@phosphor-icons/react'
+import { GearSix, UserCircle } from '@phosphor-icons/react'
 import type { LauncherState } from '../../../preload/api'
 import { gameStatus, type Status } from '../lib/status'
 import { useUi } from '../store'
@@ -69,6 +69,10 @@ export function Sidebar({ s }: { s: LauncherState }) {
             Вышел Sevensave {s.update.version}. Скачать
           </button>
         )}
+        <button className={`gitem${view === 'account' ? ' is-on' : ''}`} onClick={() => select('account')}>
+          {s.profile?.avatar ? <img src={s.profile.avatar} alt="" /> : <UserCircle size={24} />}
+          <span className="gitem__title">{s.profile?.name ?? 'Войти в Seven Save'}</span>
+        </button>
         <button className={`gitem gitem--settings${view === 'settings' ? ' is-on' : ''}`} onClick={() => select('settings')}>
           <GearSix size={22} />
           <span className="gitem__title">Настройки</span>

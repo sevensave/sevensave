@@ -1,3 +1,4 @@
+import { acceptsProfile } from '../../../shared/profiles'
 import { FolderOpen, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import type { GameView, LauncherState } from '../../../preload/api'
@@ -63,6 +64,8 @@ export function GamePage({ game, s }: { game: GameView; s: LauncherState }) {
           </div>
         )}
       </section>
+      {inst && s.profile && !acceptsProfile(game, inst.version) &&
+        <p className="compatibility">Эта версия запускается со своим локальным профилем. Смена аккаунта в лаунчере не меняет её сохранения.</p>}
       {error && <p className="error" role="alert">{error}</p>}
 
       <section className="body">

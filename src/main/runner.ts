@@ -15,7 +15,7 @@ export function binaryPath(dir: string, executable: string, platform: Platform):
 export function gameEnv(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {}
   for (const [k, v] of Object.entries(base)) {
-    if (k.startsWith('ELECTRON_') || k === 'NODE_OPTIONS') continue
+    if (k.startsWith('ELECTRON_') || k === 'NODE_OPTIONS' || k.startsWith('SEVENSAVE_')) continue
     env[k] = v
   }
   env.SEVENSAVE_LAUNCHER = '1'
@@ -47,11 +47,11 @@ export class Runner {
     return this.sessions.has(id)
   }
 
-  start(id: string, dir: string, executable: string, platform: Platform): Promise<void> {
+  start(id: string, dir: string, executable: string, platform: Platform, profile: NodeJS.ProcessEnv = {}): Promise<void> {
     if (this.sessions.has(id)) return Promise.resolve()
     const bin = binaryPath(dir, executable, platform)
     return new Promise((resolve, reject) => {
-      const child = spawn(bin, [], { cwd: dir, env: gameEnv(process.env), detached: true, stdio: 'ignore' })
+      const child = spawn(bin, [], { cwd: dir, env: { ...gameEnv(process.env), ...profile }, detached: true, stdio: 'ignore' })
       child.once('error', (e) => {
         this.end(id)
         reject(new Error(`Не удалось запустить игру: ${e.message}`))

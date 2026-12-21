@@ -1,3 +1,5 @@
+import { acceptsProfile } from '../shared/profiles'
+import { Account } from './account'
 import { app, net, shell } from 'electron'
 import { fs, fsp } from './fsx'
 import { join } from 'node:path'
@@ -14,6 +16,8 @@ import type { Job, LauncherState, Settings, UpdateState } from '../preload/api'
 
 /** Всё состояние лаунчера в одном месте; окно получает его целиком при каждом изменении. */
 export class Launcher {
+  readonly account = new Account()
+  private restoring = true
   private catalog!: Catalog
   private releases: Record<string, Release | null> = {}
   private jobs: Record<string, Job> = {}
@@ -50,14 +54,19 @@ export class Launcher {
   }
 
   async init() {
-    this.catalog = await loadCatalog()
+    const accountReady = this.account.init()
+    this.catalog = await loadCatalog(Object.keys(this.installed.value.games))
     this.light = await lightSupported(this.platform)
     for (const g of this.catalog.games) this.releases[g.id] = this.feed.cached(g.repo)
     await recover(this.library())
-    // Папки игр, пропавшие с диска (удалили руками), считаем неустановленными.
+    // Сохраняем записи для временно отключённых дисков.
     for (const [id, g] of Object.entries(this.installed.value.games)) {
-      if (!fs.existsSync(g.dir)) delete this.installed.value.games[id]
+      if (!fs.existsSync(g.dir)) this.errors[id] = 'Папка игры недоступна. Подключи диск с библиотекой или переустанови игру.'
     }
+    void accountReady.then(() => {
+      this.restoring = false
+      this.changed()
+    })
     void this.refresh()
   }
 
@@ -71,6 +80,9 @@ export class Launcher {
 
   state(): LauncherState {
     return {
+      restoring: this.restoring,
+      restoreFailed: this.account.restoreFailed,
+      profile: this.account.profile,
       version: app.getVersion(),
       platform: this.platform,
       games: this.catalog.games.map(toView),
@@ -115,7 +127,7 @@ export class Launcher {
   }
 
   async refresh() {
-    const fresh = await refreshCatalog()
+    const fresh = await refreshCatalog(this.catalog, Object.keys(this.installed.value.games))
     if (fresh) this.catalog = fresh
     let online = false
     await Promise.all(
@@ -226,7 +238,8 @@ export class Launcher {
     const game = this.game(id)
     delete this.errors[id]
     try {
-      await this.runner.start(id, g.dir, this.platform === 'mac' ? game.executable.mac : game.executable.win, this.platform)
+      if (this.restoring && acceptsProfile(game, g.version)) throw new Error('Восстанавливаем профиль. Дождись завершения и запусти игру ещё раз.')
+      await this.runner.start(id, g.dir, this.platform === 'mac' ? game.executable.mac : game.executable.win, this.platform, this.account.gameEnv(game, g.version))
       if (this.settings.value.minimizeOnLaunch) this.onLaunch()
     } catch (e) {
       this.fail(id, e instanceof Error ? e.message : String(e))
