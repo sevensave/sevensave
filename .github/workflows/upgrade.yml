@@ -1,6 +1,7 @@
 name: Windows upgrade
 on:
   push:
+    paths: ['tools/upgrade-win.mjs', '.github/workflows/upgrade.yml']
     branches: [codex/windows-migration-013]
 permissions:
   contents: read
